@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The night of Caroline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=IM+Fell+English+SC&family=Patrick+Hand&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-dark: #0b0d0a;
+      --paper: #efe4ce;
+      --ink: #17120e;
+      --accent-rose: #8f1d24;
+      --gold: #c79f52;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-dark);
+      color: var(--paper);
+      font-family: 'Patrick Hand', 'Cormorant Garamond', serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Escenario completo que permite rotar en teléfonos en vertical */
+    .stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Fondo ilustrado principal (fondo.jpg) */
+    .bg-image {
+      position: absolute;
+      inset: 0;
+      background: url('fondo.jpg') center center / cover no-repeat;
+      z-index: 0;
+      opacity: 0.78;
+    }
+
+    .vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(10, 12, 9, 0.92) 0%, rgba(10, 12, 9, 0.65) 45%, rgba(10, 12, 9, 0.22) 100%),
+        radial-gradient(circle at 75% 50%, transparent 25%, rgba(0, 0, 0, 0.72) 100%);
+      z-index: 1;
+    }
+
+    .top-controls {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      display: flex;
+      gap: 0.45rem;
+      z-index: 30;
+    }
+
+    .chip-btn {
+      background: rgba(239, 228, 206, 0.92);
+      color: var(--ink);
+      border: 1.5px solid var(--gold);
+      padding: 0.32rem 0.7rem;
+      border-radius: 4px;
+      font-family: 'Patrick Hand', serif;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .sidebar {
+      position: absolute;
+      left: clamp(18px, 5vw, 64px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(360px, 38vw);
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      z-index: 10;
+    }
+
+    .title-block h1 {
+      font-family: 'IM Fell English SC', serif;
+      font-size: clamp(1.7rem, 4.2vw, 3.1rem);
+      line-height: 1.02;
+      color: var(--paper);
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.9);
+      letter-spacing: 0.04em;
+    }
+
+    .title-block .tag {
+      margin-top: 0.3rem;
+      font-size: clamp(0.75rem, 1.4vw, 1rem);
+      color: #d9c59e;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .menu-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .menu-item {
+      background: linear-gradient(95deg, #f3e8d2 0%, #e4d2b0 88%, transparent 100%);
+      color: var(--ink);
+      padding: 0.48rem 1.2rem 0.48rem 0.85rem;
+      font-size: clamp(0.95rem, 2vw, 1.25rem);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      clip-path: polygon(0 6%, 96% 0, 100% 52%, 94% 100%, 0 94%);
+      transition: transform 0.16s ease, color 0.16s ease;
+      border-left: 4px solid var(--accent-rose);
+    }
+
+    .menu-item:hover {
+      transform: translateX(8px);
+      color: var(--accent-rose);
+    }
+
+    .suit {
+      font-size: 1.1em;
+      color: var(--accent-rose);
+    }
+
+    .book-stage {
+      position: absolute;
+      right: clamp(16px, 4vw, 56px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(540px, 50vw);
+      max-height: 82%;
+      min-height: 280px;
+      background: linear-gradient(90deg, #e7d8bc 0%, #f6ecd7 48%, #d7c4a1 50%, #efe2c8 52%, #e3d2b2 100%);
+      color: var(--ink);
+      border: 2px solid #3a291b;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+      border-radius: 6px;
+      padding: 1.2rem;
+      display: grid;
+      grid-template-columns: 0.82fr 1.18fr;
+      gap: 1rem;
+      z-index: 15;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .book-stage.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .page-left {
+      border-right: 1px dashed rgba(58, 41, 27, 0.35);
+      padding-right: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .portrait-slot {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 100%;
+      border: 1.5px solid #3a291b;
+      background: #dfd0b4;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .portrait-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .portrait-slot.has-img img { display: block; }
+    .portrait-slot.has-img .placeholder-note { display: none; }
+
+    .placeholder-note {
+      padding: 0.5rem;
+      font-size: 0.85rem;
+      color: #4a3728;
+    }
+
+    .speaking-dot {
+      font-size: 1rem;
+      letter-spacing: 0.2em;
+      color: var(--accent-rose);
+      min-height: 1.1rem;
+    }
+
+    .page-right {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.6rem;
+      min-height: 0;
+    }
+
+    .page-right h2 {
+      font-family: 'IM Fell English SC', serif;
+      font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+      border-bottom: 1px solid rgba(58, 41, 27, 0.35);
+      padding-bottom: 0.2rem;
+    }
+
+    .dialogue {
+      font-size: clamp(0.9rem, 1.6vw, 1.08rem);
+      line-height: 1.42;
+      white-space: pre-line;
+      overflow-y: auto;
+      max-height: 50vh;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .btn-book {
+      background: var(--ink);
+      color: var(--paper);
+      border: 1px solid var(--gold);
+      padding: 0.34rem 0.85rem;
+      font-family: 'Patrick Hand', serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-radius: 3px;
+    }
+
+    .btn-book.alt {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    .goodbye {
+      position: absolute;
+      inset: 0;
+      background: #070706;
+      color: var(--paper);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-family: 'IM Fell English SC', serif;
+      font-size: 2.2rem;
+      z-index: 60;
+    }
+    .goodbye.active { display: flex; }
+
+    /* Si abren el teléfono en vertical, rotamos todo 90° para verlo horizontal */
+    @media screen and (orientation: portrait) and (max-width: 900px) {
+      .stage {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: 100vh;
+        height: 100vw;
+        transform: translate(-50%, -50%) rotate(90deg);
+        transform-origin: center center;
+      }
+
+      .sidebar {
+        left: 20px;
+        width: 38%;
+        gap: 0.7rem;
+      }
+
+      .book-stage {
+        right: 18px;
+        width: 54%;
+        max-height: 80%;
+        min-height: 0;
+        padding: 0.85rem;
+        gap: 0.7rem;
+      }
+
+      .dialogue {
+        max-height: 44vw;
+      }
+    }
+
+    /* Si ya giraron el teléfono a horizontal (pantalla baja) */
+    @media screen and (orientation: landscape) and (max-height: 520px) {
+      .sidebar {
+        left: 22px;
+        width: 36vw;
+        gap: 0.65rem;
+      }
+
+      .book-stage {
+        right: 18px;
+        width: 54vw;
+        max-height: 82vh;
+        min-height: 0;
+        padding: 0.9rem;
+        gap: 0.7rem;
+      }
+
+      .dialogue {
+        max-height: 44vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="bg-image" aria-hidden="true"></div>
+    <div class="vignette"></div>
+
+    <audio id="bg-music" loop>
+      <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="top-controls">
+      <button class="chip-btn" id="musicBtn">♪ Música</button>
+      <button class="chip-btn" id="voiceBtn">💬 Voz: On</button>
+    </div>
+
+    <nav class="sidebar" aria-label="Menú principal">
+      <div class="title-block">
+        <h1>The night of Caroline</h1>
+        <div class="tag">Mis XV Años · Capítulo Único</div>
+      </div>
+      <ul class="menu-list">
+        <li class="menu-item" onclick="openSection('info')"><span class="suit">♥</span> INFORMATION</li>
+        <li class="menu-item" onclick="openSection('options')"><span class="suit">♠</span> OPTIONS</li>
+        <li class="menu-item" onclick="openSection('credits')"><span class="suit">♣</span> CREDITS</li>
+        <li class="menu-item" onclick="openSection('quit')"><span class="suit">♦</span> QUIT</li>
+      </ul>
+    </nav>
+
+    <section class="book-stage" id="bookStage" aria-live="polite">
+      <div class="page-left">
+        <div class="portrait-slot" id="portraitSlot">
+          <img id="cordeliaImg" src="cordelia.png" alt="Cordelia" onload="markImgLoaded()" onerror="markImgError()">
+          <div class="placeholder-note">
+            Coloca <strong>cordelia.png</strong> en la carpeta para mostrar su retrato en el libro.
+          </div>
+        </div>
+        <div class="speaking-dot" id="speakingDot"></div>
+      </div>
+
+      <div class="page-right">
+        <div>
+          <h2 id="bookTitle">Página</h2>
+          <div class="dialogue" id="bookText"></div>
+        </div>
+        <div class="actions" id="bookActions"></div>
+      </div>
+    </section>
+
+    <div class="goodbye" id="goodbye">Nos vemos pronto.</div>
+  </div>
+
+  <script>
+    let audioCtx = null;
+    let voiceEnabled = true;
+    let musicPlaying = false;
+    let typeTimer = null;
+
+    const bgMusic = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('musicBtn');
+    const voiceBtn = document.getElementById('voiceBtn');
+    const bookStage = document.getElementById('bookStage');
+    const bookTitle = document.getElementById('bookTitle');
+    const bookText = document.getElementById('bookText');
+    const bookActions = document.getElementById('bookActions');
+    const speakingDot = document.getElementById('speakingDot');
+    const portraitSlot = document.getElementById('portraitSlot');
+    const cordeliaImg = document.getElementById('cordeliaImg');
+
+    function markImgLoaded() { portraitSlot.classList.add('has-img'); }
+    function markImgError() { portraitSlot.classList.remove('has-img'); }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (cordeliaImg.complete && cordeliaImg.naturalWidth > 0) {
+        markImgLoaded();
+      }
+    });
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTalkBlip(index) {
+      if (!voiceEnabled || index % 2 !== 0) return;
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const base = 310 + ((index * 37) % 140);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(base, now);
+        osc.frequency.exponentialRampToValueAtTime(base * 0.72, now + 0.055);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.07, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.065);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      } catch (e) {}
+    }
+
+    function playPianoCue(freq = 261.63) {
+      try {
+        ensureAudio();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.7);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.75);
+      } catch (e) {}
+    }
+
+    function typeDialogue(text, speed = 26) {
+      clearInterval(typeTimer);
+      bookText.textContent = '';
+      speakingDot.textContent = '...';
+      let i = 0;
+      typeTimer = setInterval(() => {
+        const ch = text.charAt(i);
+        bookText.textContent += ch;
+        if (ch && ch !== ' ' && ch !== '\n') playTalkBlip(i);
+        i++;
+        if (i >= text.length) {
+          clearInterval(typeTimer);
+          speakingDot.textContent = '';
+        }
+      }, speed);
+    }
+
+    musicBtn.addEventListener('click', () => {
+      if (musicPlaying) {
+        bgMusic.pause();
+        musicBtn.textContent = '♪ Música (Off)';
+        musicPlaying = false;
+      } else {
+        bgMusic.play().then(() => {
+          musicBtn.textContent = '♪ Música (On)';
+          musicPlaying = true;
+        }).catch(() => {
+          musicBtn.textContent = '♪ Sin musica.mp3';
+        });
+      }
+    });
+
+    voiceBtn.addEventListener('click', () => {
+      voiceEnabled = !voiceEnabled;
+      voiceBtn.textContent = voiceEnabled ? '💬 Voz: On' : '💬 Voz: Off';
+    });
+
+    function closeBook() {
+      clearInterval(typeTimer);
+      speakingDot.textContent = '';
+      bookStage.classList.remove('active');
+      playPianoCue(220);
+    }
+
+    function openSection(section) {
+      if (!musicPlaying) {
+        bgMusic.play().then(() => {
+          musicBtn.textContent = '♪ Música (On)';
+          musicPlaying = true;
+        }).catch(() => {});
+      }
+
+      bookStage.classList.add('active');
+      bookActions.innerHTML = '';
+
+      if (section === 'info') {
+        playPianoCue(261.63);
+        bookTitle.textContent = 'INFORMATION';
+        typeDialogue(
+          "Fecha: 26 de diciembre de 2026\n" +
+          "Hora: 7:00 PM\n" +
+          "Dirección: Héroes del Cenepa Mz A lote 4\n\n" +
+          "El código de vestimenta es semiformal, le pedimos con cariño evitar los colores vino y rojo, que están reservados para la quinceañera."
+        );
+        addBtn('Cerrar', closeBook);
+      }
+
+      if (section === 'options') {
+        playPianoCue(293.66);
+        bookTitle.textContent = 'Options';
+        typeDialogue("Te esperamos el 26 de diciembre, antes confirma tu asistencia el 23. ¿Ya has confirmado?");
+        addBtn('Sí', () => {
+          playPianoCue(392);
+          bookActions.innerHTML = '';
+          typeDialogue("¡Excelente! Tu lugar está reservado.");
+          addBtn('Volver', closeBook, true);
+        });
+        addBtn('No', () => {
+          playPianoCue(233.08);
+          bookActions.innerHTML = '';
+          typeDialogue("¿Qué esperas? ¡No te quedes fuera!");
+          addBtn('Volver', closeBook, true);
+        }, true);
+      }
+
+      if (section === 'credits') {
+        playPianoCue(329.63);
+        bookTitle.textContent = 'Créditos';
+        typeDialogue(
+          "Con la bendición de Dios, guardo gratitud para mis padres.\n\n" +
+          "Lorena & Francisco.\n\n" +
+          "por su entrega incansable, y a mis padrinos\n\n" +
+          "Claudio Jara, Catalina Gutiérrez & Keyla Silupu.\n\n" +
+          "por su consejo, su respaldo y por acompañarme en esta ocasión tan especial. En su compañía tengo el honor de invitarte a celebrar mis XV años."
+        );
+        addBtn('Cerrar', closeBook);
+      }
+
+      if (section === 'quit') {
+        playPianoCue(246.94);
+        bookTitle.textContent = 'Quit';
+        typeDialogue("¿No se te olvida algo?");
+        addBtn('Sí', closeBook);
+        addBtn('No', () => {
+          playPianoCue(196);
+          if (musicPlaying) bgMusic.pause();
+          bookStage.classList.remove('active');
+          document.getElementById('goodbye').classList.add('active');
+        }, true);
+      }
+    }
+
+    function addBtn(label, handler, alt = false) {
+      const btn = document.createElement('button');
+      btn.className = alt ? 'btn-book alt' : 'btn-book';
+      btn.textContent = label;
+      btn.onclick = handler;
+      bookActions.appendChild(btn);
+    }
+  </script>
+</body>
+</html>
