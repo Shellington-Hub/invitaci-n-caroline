@@ -382,6 +382,7 @@
     let typeTimer = null;
 
     const bgMusic = document.getElementById('bg-music');
+    bgMusic.volume = 0.22; // Volumen suave para que se escuchen los sonidos de escritura
     const musicBtn = document.getElementById('musicBtn');
     const voiceBtn = document.getElementById('voiceBtn');
     const bookStage = document.getElementById('bookStage');
@@ -420,7 +421,7 @@
         osc.frequency.setValueAtTime(base, now);
         osc.frequency.exponentialRampToValueAtTime(base * 0.72, now + 0.055);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.07, now + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + 0.012);
         gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.065);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
@@ -536,10 +537,14 @@
         playPianoCue(329.63);
         bookTitle.textContent = 'Créditos';
         typeDialogue(
-          "Con la bendición de Dios, guardo gratitud para mis padres.\n\n" +
-          "Lorena & Francisco.\n\n" +
-          "por su entrega incansable, y a mis padrinos\n\n" +
-          "Claudio Jara, Catalina Gutiérrez & Keyla Silupu.\n\n" +
+          "Con la bendición de Dios, guardo gratitud para mis padres:\n\n" +
+          "Francisco y Lorena\n\n" +
+          "por su entrega incansable, y a mis padrinos:\n\n" +
+          "Melissa Landacay.\n\n" +
+          "Claudio Jara.\n\n" +
+          "Keyla Silupú.\n\n" +
+          "Catalina Gutiérrez.\n\n" +
+          "Bryan Merino.\n\n" +
           "por su consejo, su respaldo y por acompañarme en esta ocasión tan especial. En su compañía tengo el honor de invitarte a celebrar mis XV años."
         );
         addBtn('Cerrar', closeBook);
